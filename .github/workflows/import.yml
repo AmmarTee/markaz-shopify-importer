@@ -1,0 +1,49 @@
+name: Import Markaz Products to Shopify
+
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: |
+          Markaz category URLs to scrape (one per line).
+          Leave blank to use urls.json from the repo.
+        required: false
+        type: string
+
+jobs:
+  import:
+    name: Scrape & Import
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install chromium --with-deps
+
+      - name: Run import
+        env:
+          SHOPIFY_STORE_URL: ${{ secrets.SHOPIFY_STORE_URL }}
+          SHOPIFY_ADMIN_TOKEN: ${{ secrets.SHOPIFY_ADMIN_TOKEN }}
+          MARKAZ_URLS: ${{ inputs.urls }}
+        run: node scripts/import.js
+
+      - name: Upload scraped products as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scraped-products-${{ github.run_id }}
+          path: scraped-products.json
+          if-no-files-found: ignore
+          retention-days: 7

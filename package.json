@@ -1,0 +1,13 @@
+{
+  "name": "markaz-shopify-importer",
+  "version": "1.0.0",
+  "description": "Scrape products from Markaz.app and import to Shopify",
+  "type": "module",
+  "scripts": {
+    "import": "node scripts/import.js",
+    "scrape": "node scripts/scrape.js"
+  },
+  "dependencies": {
+    "playwright": "^1.44.0"
+  }
+}
